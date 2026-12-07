@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main, "feat/**"]
+    branches: [main, "feat/**", "chore/**"]
   pull_request:
     branches: [main]
 
@@ -31,6 +31,12 @@ jobs:
       - name: Ruff lint
         if: matrix.python-version == '3.12'
         run: uv run ruff check .
+      - name: Ruff format check
+        if: matrix.python-version == '3.12'
+        run: uv run ruff format --check .
+      - name: Type check
+        if: matrix.python-version == '3.12'
+        run: uv run ty check .
       - name: Build package
         if: matrix.python-version == '3.12'
         run: uv build
