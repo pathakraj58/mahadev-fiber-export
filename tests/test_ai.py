@@ -1,6 +1,7 @@
 """AI Command Centre tests. All provider HTTP calls are mocked: no keys, no cost."""
 import json
 import unittest
+from typing import Any
 
 import httpx
 from fastapi.testclient import TestClient
@@ -77,7 +78,7 @@ class MockProviders:
 
 
 class AiTestCase(unittest.TestCase):
-    keys: dict = FAKE_KEYS
+    keys: dict[str, Any] = FAKE_KEYS
 
     def setUp(self) -> None:
         self.mock = MockProviders()
