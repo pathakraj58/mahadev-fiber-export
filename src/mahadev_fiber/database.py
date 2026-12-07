@@ -1,5 +1,5 @@
 """PostgreSQL connection boundary."""
-from collections.abc import Iterator
+from collections.abc import Generator
 from contextlib import contextmanager
 
 import psycopg
@@ -9,7 +9,7 @@ from mahadev_fiber.config import Settings, get_settings
 
 
 @contextmanager
-def get_connection(settings: Settings | None = None) -> Iterator[psycopg.Connection]:
+def get_connection(settings: Settings | None = None) -> Generator[psycopg.Connection]:
     """Yield a PostgreSQL connection and close it after the request."""
     current = settings or get_settings()
     if current.database_url is None:
