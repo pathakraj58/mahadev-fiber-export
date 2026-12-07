@@ -1,6 +1,6 @@
 """Validated API request and response models."""
 from decimal import Decimal
-from enum import StrEnum
+from enum import Enum
 from typing import Annotated
 from pydantic import AnyHttpUrl, BaseModel, Field, StringConstraints
 
@@ -8,7 +8,7 @@ CompanyName = Annotated[str, StringConstraints(strip_whitespace=True, min_length
 ProductName = Annotated[str, StringConstraints(strip_whitespace=True, min_length=2, max_length=250)]
 CountryCode = Annotated[str, StringConstraints(pattern=r"^[A-Z]{2}$")]
 
-class LeadType(StrEnum):
+class LeadType(str, Enum):
     BUYER = "buyer"
     SELLER = "seller"
     BOTH = "both"
