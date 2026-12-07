@@ -33,14 +33,21 @@ def create_lead(payload: LeadCreate) -> LeadAccepted:
     try:
         with get_connection() as connection:
             with connection.cursor() as cursor:
-                cursor.execute("""INSERT INTO companies (legal_name, country_code, website, company_type)
-                    VALUES (%s, %s, %s, %s)
+                cursor.execute("""INSERT INTO companies (legal_name, country_code, website, company_type, verification_status)
+                    VALUES (%s, %s, %s, %s, 'review_required')
                     ON CONFLICT ((lower(legal_name)), (coalesce(country_code, '')))
-                    DO UPDATE SET website = COALESCE(EXCLUDED.website, companies.website), updated_at = now()
+                    DO UPDATE SET
+                        website = COALESCE(EXCLUDED.website, companies.website),
+                        company_type = EXCLUDED.company_type,
+                        verification_status = CASE
+                            WHEN companies.verification_status = 'verified' THEN 'verified'
+                            ELSE 'review_required'
+                        END,
+                        updated_at = now()
                     RETURNING id""", (payload.company_name, payload.country_code, str(payload.website) if payload.website else None, payload.lead_type.value))
                 company_id = cursor.fetchone()[0]
-                cursor.execute("""INSERT INTO leads (company_id, lead_type, product_or_service, target_country, requirement, quantity, quantity_unit)
-                    VALUES (%s, %s, %s, %s, %s, %s, %s) RETURNING id""", (company_id, payload.lead_type.value, payload.product_or_service, payload.country_code, payload.requirement, payload.quantity, payload.quantity_unit))
+                cursor.execute("""INSERT INTO leads (company_id, lead_type, product_or_service, target_country, requirement, quantity, quantity_unit, status)
+                    VALUES (%s, %s, %s, %s, %s, %s, %s, 'review_required') RETURNING id""", (company_id, payload.lead_type.value, payload.product_or_service, payload.country_code, payload.requirement, payload.quantity, payload.quantity_unit))
                 lead_id = cursor.fetchone()[0]
                 cursor.execute("""INSERT INTO evidence (company_id, lead_id, source_url, source_type, claim)
                     VALUES (%s, %s, %s, 'submitted_source', %s)""", (company_id, lead_id, str(payload.source_url), payload.source_note or "Lead submitted with source URL"))
