@@ -31,7 +31,7 @@ def ready(settings: Annotated[Settings, Depends(get_settings)]) -> dict[str, str
 def create_lead(payload: LeadCreate) -> LeadAccepted:
     """Persist a sourced lead; it is never marked verified automatically."""
     try:
-        with next(get_connection()) as connection:
+        with get_connection() as connection:
             with connection.cursor() as cursor:
                 cursor.execute("""INSERT INTO companies (legal_name, country_code, website, company_type)
                     VALUES (%s, %s, %s, %s)
