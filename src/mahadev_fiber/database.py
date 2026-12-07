@@ -9,7 +9,7 @@ from mahadev_fiber.config import Settings, get_settings
 
 
 @contextmanager
-def get_connection(settings: Settings | None = None) -> Generator[psycopg.Connection]:
+def get_connection(settings: Settings | None = None) -> Generator[psycopg.Connection, None, None]:
     """Yield a PostgreSQL connection and close it after the request."""
     current = settings or get_settings()
     if current.database_url is None:
