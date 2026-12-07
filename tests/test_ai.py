@@ -1,7 +1,7 @@
 """AI Command Centre tests. All provider HTTP calls are mocked: no keys, no cost."""
 import json
 import unittest
-from typing import Any
+from typing import Any, cast
 
 import httpx
 from fastapi.testclient import TestClient
@@ -83,7 +83,7 @@ class AiTestCase(unittest.TestCase):
     def setUp(self) -> None:
         self.mock = MockProviders()
         keys = {name: None for name in FAKE_KEYS} | self.keys
-        settings = Settings(_env_file=None, database_url=None, api_token="test-only-token", **keys)
+        settings = Settings(_env_file=None, database_url=None, api_token="test-only-token", **cast(Any, keys))
         app.dependency_overrides[get_settings] = lambda: settings
 
         async def client():
