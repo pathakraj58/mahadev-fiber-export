@@ -1,0 +1,117 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex">
+  <title>Mahadev Fiber AI Command Centre</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <svg width="28" height="28" viewBox="0 0 32 32" aria-hidden="true"><rect x="2" y="2" width="28" height="28" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><path d="M9 22V10l7 7 7-7v12" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div>
+        <h1>AI Command Centre</h1>
+        <p>Mahadev Fiber &middot; human-approved trade intelligence</p>
+      </div>
+    </div>
+    <form id="auth-form" class="auth" autocomplete="off">
+      <label for="token" class="sr-only">Dashboard API token</label>
+      <input id="token" type="password" placeholder="Dashboard API token (API_TOKEN)" required>
+      <button type="submit" class="btn">Connect</button>
+      <span id="auth-state" class="pill muted">Not connected</span>
+    </form>
+  </header>
+
+  <main>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Providers</h2>
+        <div class="actions">
+          <button id="check-keys" class="btn ghost" type="button" disabled>Check keys</button>
+        </div>
+      </div>
+      <p class="hint">Keys live only in server environment variables. Tick the providers to include and pick a model for each.</p>
+      <div id="providers" class="provider-grid"><p class="muted">Connect to load providers.</p></div>
+    </section>
+
+    <nav class="tabs" role="tablist">
+      <button role="tab" class="tab active" data-tab="compare" aria-selected="true">Compare</button>
+      <button role="tab" class="tab" data-tab="review" aria-selected="false">Peer review</button>
+      <button role="tab" class="tab" data-tab="research" aria-selected="false">Perplexity research</button>
+      <button role="tab" class="tab" data-tab="search" aria-selected="false">Perplexity search</button>
+    </nav>
+
+    <section id="tab-compare" class="panel tab-panel">
+      <form id="compare-form">
+        <label for="prompt">Prompt</label>
+        <textarea id="prompt" rows="5" required placeholder="e.g. Summarise import requirements for polyester staple fibre into the UAE, with sources."></textarea>
+        <div class="row">
+          <label class="check"><input type="checkbox" id="web-search"> Use web search where supported</label>
+          <label class="inline">Max output tokens <input type="number" id="max-tokens" min="64" max="32000" step="64" value="1024"></label>
+          <button class="btn" type="submit" id="compare-btn" disabled>Send to selected providers</button>
+        </div>
+      </form>
+      <div id="compare-status" class="status" aria-live="polite"></div>
+      <div id="compare-results" class="results-grid"></div>
+    </section>
+
+    <section id="tab-review" class="panel tab-panel" hidden>
+      <p class="hint">Reviewers score each other's anonymised answers from the latest comparison. By default a reviewer never scores its own provider's answer.</p>
+      <div class="row">
+        <div id="reviewer-picks" class="chips"></div>
+      </div>
+      <div class="row">
+        <label class="check"><input type="checkbox" id="exclude-self" checked> Exclude self-review</label>
+        <button class="btn" id="review-btn" type="button" disabled>Run peer review</button>
+      </div>
+      <div id="review-status" class="status" aria-live="polite"></div>
+      <div id="review-results"></div>
+    </section>
+
+    <section id="tab-research" class="panel tab-panel" hidden>
+      <form id="research-form">
+        <label for="research-query">Research question</label>
+        <textarea id="research-query" rows="4" required placeholder="e.g. Which Gulf distributors publicly list recycled PET fibre as a product line?"></textarea>
+        <div class="row">
+          <label class="inline">Effort
+            <select id="research-effort">
+              <option value="fast">fast &middot; quickest, cheapest</option>
+              <option value="low" selected>low &middot; everyday research</option>
+              <option value="medium">medium &middot; multi-step</option>
+              <option value="high">high &middot; deep research (higher cost)</option>
+            </select>
+          </label>
+          <button class="btn" type="submit" id="research-btn" disabled>Research with Perplexity</button>
+        </div>
+      </form>
+      <div id="research-status" class="status" aria-live="polite"></div>
+      <div id="research-result"></div>
+    </section>
+
+    <section id="tab-search" class="panel tab-panel" hidden>
+      <form id="search-form">
+        <label for="search-query">Search queries (one per line, up to 5)</label>
+        <textarea id="search-query" rows="3" required placeholder="polyester fibre importers UAE&#10;recycled PET fibre buyers Saudi Arabia"></textarea>
+        <div class="row">
+          <label class="inline">Mode
+            <select id="search-type"><option value="web">web ($5 / 1k)</option><option value="fast">fast ($1 / 1k)</option></select>
+          </label>
+          <label class="inline">Results <input type="number" id="search-max" min="1" max="20" value="10"></label>
+          <label class="inline">Country <input type="text" id="search-country" maxlength="2" placeholder="AE" size="3"></label>
+          <label class="inline">Recency
+            <select id="search-recency"><option value="">any</option><option>day</option><option>week</option><option>month</option><option>year</option></select>
+          </label>
+          <button class="btn" type="submit" id="search-btn" disabled>Search</button>
+        </div>
+      </form>
+      <div id="search-status" class="status" aria-live="polite"></div>
+      <ol id="search-results" class="search-list"></ol>
+    </section>
+
+    <p class="footnote">AI output is a recommendation, not verification. A human approves verification, matches and every external message.</p>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>
