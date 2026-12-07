@@ -1,13 +1,13 @@
 [project]
 name = "mahadev-fiber-export"
-version = "0.1.0"
+version = "0.2.0"
 description = "Mahadev Fiber trade intelligence backend"
 readme = "README.md"
 requires-python = ">=3.10,<3.14"
-dependencies = ["fastapi>=0.115,<1.0", "psycopg[binary]>=3.2,<4.0", "pydantic-settings>=2.6,<3.0", "python-dotenv>=1.0,<2.0", "uvicorn[standard]>=0.32,<1.0"]
+dependencies = ["fastapi>=0.115,<1.0", "httpx>=0.27,<1.0", "psycopg[binary]>=3.2,<4.0", "pydantic-settings>=2.6,<3.0", "python-dotenv>=1.0,<2.0", "uvicorn[standard]>=0.32,<1.0"]
 
 [dependency-groups]
-dev = ["httpx>=0.27,<1.0", "ruff>=0.8,<1.0", "ty>=0.0.1a0"]
+dev = ["ruff>=0.8,<1.0", "ty>=0.0.1a0"]
 
 [build-system]
 requires = ["hatchling>=1.25"]

@@ -16,6 +16,11 @@ Use n8n Cloud first to avoid maintaining Docker, a server, HTTPS and backups on 
 - OpenAI: https://platform.openai.com/api-keys
 - Anthropic: https://console.anthropic.com/settings/keys
 - xAI: https://console.x.ai/
+- Google Gemini: https://aistudio.google.com/apikey
+- Kimi (Moonshot AI): https://platform.kimi.ai/
+- Perplexity: https://console.perplexity.ai/ (API key and billing are under the API settings)
+
+For the AI Command Centre dashboard, set these as server environment variables (`OPENAI_API_KEY`, `ANTHROPIC_API_KEY`, `GEMINI_API_KEY`, `MOONSHOT_API_KEY`, `XAI_API_KEY`, `PERPLEXITY_API_KEY`) in `.env` locally or in Vercel Environment Variables. See `docs/AI_COMMAND_CENTRE.md`.
 
 API billing is separate from consumer chat subscriptions. Check pricing and set usage limits before production.
 

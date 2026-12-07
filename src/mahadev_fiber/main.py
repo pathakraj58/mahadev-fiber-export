@@ -1,14 +1,26 @@
 """FastAPI application entry point."""
+import os
+from pathlib import Path
 from typing import Annotated
 from uuid import UUID
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, status
+from fastapi.responses import RedirectResponse
+from fastapi.staticfiles import StaticFiles
+from mahadev_fiber.ai.router import router as ai_router
 from mahadev_fiber.config import Settings, get_settings
 from mahadev_fiber.database import get_connection
 from mahadev_fiber.schemas import LeadAccepted, LeadCreate
 from mahadev_fiber.security import require_api_token
 
 app = FastAPI(title="Mahadev Fiber Trade Intelligence API", version="0.1.0", description="Secure intake and evidence storage for trade intelligence leads.")
+app.include_router(ai_router)
+
+# On Vercel, files in public/ are served by the CDN, so the dashboard is only mounted
+# here for local development (uvicorn). Vercel docs advise against mounting public/.
+_PUBLIC_DIR = Path(__file__).resolve().parents[2] / "public"
+if not os.environ.get("VERCEL") and (_PUBLIC_DIR / "dashboard").is_dir():
+    app.mount("/dashboard", StaticFiles(directory=_PUBLIC_DIR / "dashboard", html=True), name="dashboard")
 
 @app.get("/health/live", tags=["health"])
 def live() -> dict[str, str]:
@@ -21,7 +33,7 @@ def ready(settings: Annotated[Settings, Depends(get_settings)]) -> dict[str, str
     if settings.database_url is None:
         raise HTTPException(status_code=503, detail="Database is not configured")
     try:
-        with psycopg.connect(settings.database_url.get_secret_value()) as connection:
+        with psycopg.connect(settings.database_url.get_secret_value(), prepare_threshold=None) as connection:
             connection.execute("SELECT 1")
     except psycopg.Error as exc:
         raise HTTPException(status_code=503, detail="Database is unavailable") from exc
@@ -59,4 +71,9 @@ def create_lead(payload: LeadCreate) -> LeadAccepted:
 @app.get("/", include_in_schema=False)
 def root() -> dict[str, str]:
     """Service identity endpoint."""
-    return {"service": "mahadev-fiber-api", "docs": "/docs"}
+    return {"service": "mahadev-fiber-api", "docs": "/docs", "dashboard": "/dashboard/"}
+
+@app.get("/dashboard", include_in_schema=False)
+def dashboard_redirect() -> RedirectResponse:
+    """Normalise /dashboard to /dashboard/ so relative asset paths resolve."""
+    return RedirectResponse(url="/dashboard/")

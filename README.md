@@ -6,9 +6,11 @@ Human-approved AI workflow system for Mahadev Fiber's global B2B intermediary bu
 - n8n orchestrates workflows and agent handoffs.
 - PostgreSQL stores companies, contacts, leads, evidence, matches, outreach and commissions.
 - OpenAI coordinates tasks; Claude reviews documents and RFQs; Grok contributes supplementary market/company research through xAI API.
+- AI Command Centre: one dashboard to send a prompt to ChatGPT, Claude, Gemini, Kimi, Grok and Perplexity, compare answers side by side, run AI peer review, and use Perplexity web research and search. See `docs/AI_COMMAND_CENTRE.md`.
+- FastAPI backend deployable to Vercel; PostgreSQL on Supabase.
 - A human approves verification, matches, outreach and commercial commitments.
 
-**Important:** ChatGPT, Claude and Grok consumer chat subscriptions do not automatically include API usage.
+**Important:** ChatGPT, Claude, Gemini, Kimi, Grok and Perplexity consumer subscriptions do not automatically include API usage. Each API is billed separately, pay as you go.
 
 ## Pilot setup
 1. Create an n8n account: https://n8n.io/
@@ -27,6 +29,11 @@ Human-approved AI workflow system for Mahadev Fiber's global B2B intermediary bu
 
 ## Files
 - `database/schema.sql` — initial CRM schema
+- `database/migrations/002_ai_providers.sql` — adds Gemini, Kimi and Perplexity to `ai_runs`
+- `docs/AI_COMMAND_CENTRE.md` — multi-provider dashboard, Perplexity setup, Vercel/Supabase and costs
+- `public/dashboard/` — dashboard frontend (no API keys)
+- `src/mahadev_fiber/ai/` — provider adapters, compare/review/research/search API
+- `app.py`, `vercel.json` — Vercel entrypoint and config
 - `docs/SETUP.md` — account and credential setup
 - `docs/ARCHITECTURE.md` — system design
 - `n8n/WORKFLOW_PLAN.md` — automation roadmap
@@ -34,4 +41,4 @@ Human-approved AI workflow system for Mahadev Fiber's global B2B intermediary bu
 - `prompts/AGENT_ROLES.md` — specialist role prompts
 - `.env.example` — variable names only
 
-Status: starter scaffold; no third-party account, API key, database or live workflow is connected yet.
+Status: backend and AI Command Centre are implemented and tested with mocked providers; no third-party account, API key, database or live workflow is connected yet.

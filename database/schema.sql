@@ -49,7 +49,7 @@ create table if not exists commissions (
 );
 create table if not exists ai_runs (
  id uuid primary key default gen_random_uuid(), task_id text not null,
- provider text not null check(provider in ('openai','anthropic','xai','other')), model text,
+ provider text not null check(provider in ('openai','anthropic','google','moonshot','xai','perplexity','other')), model text,
  prompt_version text, input_reference text, output_json jsonb, confidence numeric check(confidence between 0 and 1),
  requires_human_review boolean not null default true, reviewer_decision text, created_at timestamptz not null default now()
 );
@@ -60,3 +60,5 @@ create table if not exists audit_log (
 create index if not exists leads_status_idx on leads(status);
 create index if not exists evidence_company_idx on evidence(company_id);
 create index if not exists ai_runs_task_idx on ai_runs(task_id,created_at desc);
+alter table ai_runs enable row level security;
+create index if not exists ai_runs_prompt_version_idx on ai_runs(prompt_version,created_at desc);

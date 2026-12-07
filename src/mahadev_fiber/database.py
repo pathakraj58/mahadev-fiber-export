@@ -14,5 +14,6 @@ def get_connection(settings: Settings | None = None) -> Iterator[psycopg.Connect
     current = settings or get_settings()
     if current.database_url is None:
         raise HTTPException(status_code=503, detail="Database is not configured")
-    with psycopg.connect(current.database_url.get_secret_value()) as connection:
+    # prepare_threshold=None keeps psycopg compatible with Supabase's transaction pooler.
+    with psycopg.connect(current.database_url.get_secret_value(), prepare_threshold=None) as connection:
         yield connection
