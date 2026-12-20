@@ -1,4 +1,5 @@
 """FastAPI application entry point."""
+
 import os
 from pathlib import Path
 from typing import Annotated
@@ -6,7 +7,8 @@ from uuid import UUID
 
 import psycopg
 from fastapi import Depends, FastAPI, HTTPException, status
-from fastapi.responses import RedirectResponse
+from fastapi.openapi.docs import get_redoc_html, get_swagger_ui_html
+from fastapi.responses import HTMLResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from mahadev_fiber.ai.router import router as ai_router
@@ -19,6 +21,8 @@ app = FastAPI(
     title="Mahadev Fiber Trade Intelligence API",
     version="0.1.0",
     description="Secure intake and evidence storage for trade intelligence leads.",
+    docs_url=None,
+    redoc_url=None,
 )
 app.include_router(ai_router)
 
@@ -31,6 +35,38 @@ if not os.environ.get("VERCEL") and (_PUBLIC_DIR / "dashboard").is_dir():
         StaticFiles(directory=_PUBLIC_DIR / "dashboard", html=True),
         name="dashboard",
     )
+
+
+@app.get("/docs", include_in_schema=False)
+def custom_swagger_ui_html() -> HTMLResponse:
+    """Custom Swagger UI with Vercel Web Analytics."""
+    html = get_swagger_ui_html(
+        openapi_url=app.openapi_url,
+        title=f"{app.title} - Swagger UI",
+        oauth2_redirect_url=app.swagger_ui_oauth2_redirect_url,
+        swagger_js_url="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui-bundle.js",
+        swagger_css_url="https://cdn.jsdelivr.net/npm/swagger-ui-dist@5/swagger-ui.css",
+    )
+    # Inject Vercel Analytics script before closing body tag
+    analytics_script = '<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>'
+    html_content = html.body.decode("utf-8")
+    html_content = html_content.replace("</body>", f"{analytics_script}</body>")
+    return HTMLResponse(content=html_content)
+
+
+@app.get("/redoc", include_in_schema=False)
+def custom_redoc_html() -> HTMLResponse:
+    """Custom ReDoc with Vercel Web Analytics."""
+    html = get_redoc_html(
+        openapi_url=app.openapi_url,
+        title=f"{app.title} - ReDoc",
+        redoc_js_url="https://cdn.jsdelivr.net/npm/redoc@next/bundles/redoc.standalone.js",
+    )
+    # Inject Vercel Analytics script before closing body tag
+    analytics_script = '<script defer src="https://cdn.vercel-insights.com/v1/script.js"></script>'
+    html_content = html.body.decode("utf-8")
+    html_content = html_content.replace("</body>", f"{analytics_script}</body>")
+    return HTMLResponse(content=html_content)
 
 
 @app.get("/health/live", tags=["health"])
@@ -88,9 +124,7 @@ def create_lead(payload: LeadCreate) -> LeadAccepted:
                 )
                 company_row = cursor.fetchone()
                 if company_row is None:
-                    raise HTTPException(
-                        status_code=503, detail="Could not create or find company"
-                    )
+                    raise HTTPException(status_code=503, detail="Could not create or find company")
                 company_id = company_row[0]
 
                 cursor.execute(
@@ -124,9 +158,7 @@ def create_lead(payload: LeadCreate) -> LeadAccepted:
             connection.commit()
     except psycopg.Error as exc:
         raise HTTPException(status_code=503, detail="Could not store lead") from exc
-    return LeadAccepted(
-        company_id=str(UUID(str(company_id))), lead_id=str(UUID(str(lead_id)))
-    )
+    return LeadAccepted(company_id=str(UUID(str(company_id))), lead_id=str(UUID(str(lead_id))))
 
 
 @app.get("/", include_in_schema=False)
